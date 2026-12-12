@@ -44,8 +44,10 @@
 | 1.4 | 스킬 `.claude/skills/`: 표지 점검(공고 2.6.11항 코드로 화면마다 확인), 증거 남기기 절차 | 🤖 | 커밋됨 |
 | 1.5 | 커스텀 명령어 `.claude/commands/` 1개 이상: 예) 허점 시험 실행, 커밋 전 점검 | 🤖 | 커밋됨 |
 | 1.6 | Next.js 앱 뼈대(TypeScript, App Router), `.gitignore`, 값이 빈 `.env.example`, 화면 아래 `build-sha`와 `submitter` | 🤖 | 로컬에서 첫 화면이 뜨고 커밋됨 |
-| 1.7 | Supabase **새 프로젝트** 만들기(결정: 사용자가 새로 만듦), 주소와 publishable 키를 `.env.local`에 넣기, 프로젝트 ID를 클로드에게 알림 | 🧑 | 프로젝트가 활성 상태 |
+| 1.7 | Supabase **새 프로젝트** 만들기(결정: 사용자가 새로 만듦), 주소와 publishable 키를 `.env.local`에 넣기, 프로젝트 ID를 클로드에게 알림 | 🧑 | 프로젝트가 활성 상태. 프로젝트 ID `vceoyimhystgdfvmchkv` |
 | 1.8 | Supabase MCP를 `project_ref`로 **이 프로젝트 하나에만** 연결, Playwright MCP 연결 | 🧑🤖 | 클로드가 두 MCP를 부를 수 있고, Supabase MCP가 다른 프로젝트를 보지 못함 |
+
+- 1.8 Supabase MCP(2026-12-12): `claude mcp add --scope local --transport http supabase "https://mcp.supabase.com/mcp?project_ref=vceoyimhystgdfvmchkv"`. local 범위라 설정은 사용자 홈의 `.claude.json`에서 이 폴더 항목에만 들어가고 저장소에는 들어가지 않는다. 인증은 사용자가 브라우저에서 한다.
 
 ### 2단계: DB (설계 3절)
 
