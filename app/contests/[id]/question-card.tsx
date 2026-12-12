@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ResultSlot } from "./result-context";
 
 export type Question = {
   id: string;
@@ -13,7 +14,7 @@ export type Question = {
 };
 
 // 문항 카드 1개. 본문을 글자로 보이고(입력 칸의 값이 아님), 이 카드 안에는 이 문항의 내용만 둔다(공고 2.6.10항).
-// 단추(승인, 삭제 등)는 actions로 받아 같은 카드 안에 둔다.
+// 단추(승인, 삭제 등)는 actions로 받아 같은 카드 안에 두고, 그 단추의 「막힘」 안내도 이 카드 안에 보인다.
 export default function QuestionCard({ q, actions }: { q: Question; actions?: ReactNode }) {
   return (
     <li className="rounded border border-zinc-300 p-4">
@@ -36,6 +37,7 @@ export default function QuestionCard({ q, actions }: { q: Question; actions?: Re
         <dd className="whitespace-pre-wrap">{q.evidence_source || <span className="text-zinc-400">(없음)</span>}</dd>
       </dl>
       {actions ? <div className="mt-3 flex flex-wrap items-start gap-2">{actions}</div> : null}
+      <ResultSlot slot={`q-${q.id}`} />
     </li>
   );
 }

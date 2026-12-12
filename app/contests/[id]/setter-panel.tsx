@@ -3,9 +3,9 @@ import type { Contest } from "@/lib/contest";
 import { formatKst } from "@/lib/time";
 import Link from "next/link";
 import { ResultProvider } from "./result-context";
-import DeleteQuestionButton from "./delete-question-button";
 import QuestionCard, { type Question } from "./question-card";
 import QuestionForm from "./question-form";
+import QuestionRowButton from "./question-row-button";
 import SourceForm from "./source-form";
 
 // 대회 화면의 출제자 부분(설계 4절). 이 대회의 출제자에게만 그린다.
@@ -26,7 +26,9 @@ export default async function SetterPanel({ contest, before }: { contest: Contes
     .order("id", { ascending: true });
   const questions = (rows ?? []) as Question[];
   const drafts = questions.filter((q) => !q.approved);
-  const approvedCount = questions.length - drafts.length;
+  const approved = questions.filter((q) => q.approved);
+  // 안내용. 응시 시작 조건(5~20개)은 qz_start_attempt가 다시 검사한다.
+  const approvedOk = approved.length >= 5 && approved.length <= 20;
 
   return (
     <ResultProvider>
@@ -63,9 +65,11 @@ export default async function SetterPanel({ contest, before }: { contest: Contes
       ) : null}
 
       <section className="mt-8">
-        <h3 className="font-semibold">
-          초안 {drafts.length}개 <span className="font-normal text-zinc-600">(승인 문항 {approvedCount}개)</span>
-        </h3>
+        <h3 className="font-semibold">초안 {drafts.length}개</h3>
+        <p className="mt-1 text-sm text-zinc-600">
+          승인하려면 근거 문장이 위 자료에 그대로 있고, 근거의 출처가 있고, 선택지 4개가 서로 달라야 합니다.
+          최상급 표현(가장, 최초, 최고, 제일, 최대, 최소)이 있으면 판단 기준도 있어야 합니다.
+        </p>
         {drafts.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-600">초안이 없습니다.</p>
         ) : (
@@ -74,7 +78,43 @@ export default async function SetterPanel({ contest, before }: { contest: Contes
               <QuestionCard
                 key={q.id}
                 q={q}
-                actions={before ? <DeleteQuestionButton questionId={q.id} /> : null}
+                actions={
+                  before ? (
+                    <>
+                      <QuestionRowButton kind="approve" questionId={q.id} />
+                      <QuestionRowButton kind="delete" questionId={q.id} />
+                    </>
+                  ) : null
+                }
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h3 className="font-semibold">
+          승인 문항 {approved.length}개{" "}
+          <span className={approvedOk ? "font-normal text-green-700" : "font-normal text-red-700"}>
+            {approvedOk ? "(응시를 시작할 수 있는 개수입니다)" : "(응시를 시작하려면 5~20개여야 합니다)"}
+          </span>
+        </h3>
+        {approved.length === 0 ? (
+          <p className="mt-2 text-sm text-zinc-600">승인한 문항이 없습니다.</p>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {approved.map((q) => (
+              <QuestionCard
+                key={q.id}
+                q={q}
+                actions={
+                  before ? (
+                    <>
+                      <QuestionRowButton kind="unapprove" questionId={q.id} />
+                      <QuestionRowButton kind="delete" questionId={q.id} />
+                    </>
+                  ) : null
+                }
               />
             ))}
           </ul>

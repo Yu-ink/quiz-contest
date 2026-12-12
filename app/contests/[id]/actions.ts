@@ -81,3 +81,25 @@ export async function deleteQuestion(_prev: RowActionState, formData: FormData):
   refresh();
   return null;
 }
+
+// 초안 승인(공고 2.6.5항 question-approve). 승인 조건 4가지(최상급 표현이면 판단 기준, 근거 문장이 자료에 그대로 있음,
+// 근거의 출처, 서로 다른 선택지 4개)와 출제자·시작 전은 qz_approve_question이 검사한다(공고 2.5절 3번).
+// 화면은 조건을 미리 걸러 단추를 숨기지 않는다. 누르면 DB가 판단하고, 어기면 「막힘」을 result에 보인다(공고 2.4절).
+export async function approveQuestion(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  const questionId = String(formData.get("question_id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("qz_approve_question", { p_question_id: questionId });
+  if (error) return { message: blockedMessage(error.message, "막힘: 문항을 승인하지 못했습니다") };
+  refresh();
+  return null;
+}
+
+// 승인 취소(question-unapprove). 출제자·시작 전은 qz_unapprove_question이 검사한다.
+export async function unapproveQuestion(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  const questionId = String(formData.get("question_id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("qz_unapprove_question", { p_question_id: questionId });
+  if (error) return { message: blockedMessage(error.message, "막힘: 승인을 취소하지 못했습니다") };
+  refresh();
+  return null;
+}
