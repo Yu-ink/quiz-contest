@@ -112,3 +112,12 @@ $ diff -u supabase/migrations/qz_tables_rls.sql tests/results/2026-12-12-E01-sho
 $ (주석·공백을 빼고 비교)
 주석·공백 빼면 같음
 ```
+
+## 고친 뒤
+
+```
+$ git log -1 --oneline
+a2231e6 fix: 마이그레이션 파일을 대화에서 보여 준 SQL과 같게 맞춤(고치기 전 0fb965d)
+$ diff -u supabase/migrations/qz_tables_rls.sql tests/results/2026-12-12-E01-shown.sql
+(diff exit 0)
+```
