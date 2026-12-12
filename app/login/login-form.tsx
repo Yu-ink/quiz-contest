@@ -20,6 +20,7 @@ export default function LoginForm({ initialMessage }: { initialMessage: string |
             name="email"
             type="email"
             autoComplete="username"
+            defaultValue={state?.email ?? ""}
             required
             className="mt-1 block w-full rounded border border-zinc-300 px-3 py-2"
           />

@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type LoginState = { message: string } | null;
+// email: 실패한 뒤 이메일 칸에 다시 채울 값(비밀번호는 돌려주지 않는다)
+export type LoginState = { message: string; email?: string } | null;
 
 // 로그인한 사용자가 프로필(역할)을 아직 정하지 않았으면 역할 선택 화면으로 보낸다.
 async function afterLogin(): Promise<never> {
@@ -25,14 +26,14 @@ export async function loginWithPassword(_prev: LoginState, formData: FormData): 
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) {
-    return { message: "막힘: 이메일과 비밀번호를 넣어 주세요" };
+    return { message: "막힘: 이메일과 비밀번호를 넣어 주세요", email };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     // 오류 원문(계정이 있는지 등)은 보이지 않는다
-    return { message: "막힘: 이메일이나 비밀번호가 맞지 않습니다" };
+    return { message: "막힘: 이메일이나 비밀번호가 맞지 않습니다", email };
   }
   return afterLogin();
 }
