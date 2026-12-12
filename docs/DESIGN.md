@@ -250,7 +250,8 @@ lib/
   supabase/client.ts      브라우저 클라이언트(로그인, 이탈 기록)
   time.ts                 KST 해석과 표시
   ai.ts                   OpenRouter 호출
-middleware.ts             세션 갱신
+proxy.ts                  세션 갱신(Next.js 16에서 middleware의 이름이 proxy로 바뀜:
+                          node_modules/next/dist/docs/messages/middleware-to-proxy.md)
 db/
   schema.sql              마감 판 DB 정의(테이블, 제약, 정책, 함수)
 docs/                     PRD, DESIGN, PLAN, TEST-PLAN, 공고

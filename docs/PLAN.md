@@ -98,6 +98,16 @@
 | 3.4 | 채점용 계정 5개 만들기(Authentication → Add user, Auto Confirm, **쪽지의 비밀번호 그대로**) | 🧑 | 5개 모두 확인 메일 없이 로그인됨 |
 | 3.5 | 채점용 계정의 `qz_profiles` 행 넣기(출제자1·2 = `setter`, 응시자1~3 = `player`) | 🤖 | MCP로 5행 확인 |
 
+- 3.1·3.3 코드(2026-12-13):
+  - DB 접속: `lib/supabase/server.ts`가 `@supabase/ssr`의 `createServerClient`에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, 쿠키의 로그인 토큰만 넘긴다. secret 키와 `DATABASE_URL`은 읽지 않는다.
+  - `.env.local`의 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`가 비어 있어, MCP `get_publishable_keys`로 받은 `sb_publishable_…` 키를 클로드가 채웠다(공개 키. 커밋하지 않음).
+  - 세션 갱신은 `proxy.ts`(Next.js 16의 middleware)에 두었다. 권한 판단은 하지 않는다.
+  - `/login`: `login-email`, `login-password`, `login-submit`, `login-github`. 실패하면 `result`에 「막힘: …」. 로그인 뒤 프로필이 없으면 `/onboarding`으로 간다.
+  - `/auth/callback`: 코드를 세션으로 바꾸고, 프로필이 없으면 `/onboarding`으로 간다. `next`는 `/`로 시작하고 `//`·`/\`로 시작하지 않는 값만 받는다.
+  - `/onboarding`: 표시 이름과 역할을 `qz_set_profile`로 한 번 정한다. 모든 화면 위에 `logout`(로그인 상태) 또는 로그인 링크가 있다.
+  - 로컬 확인(로그인하지 않고 한 것): 빌드·린트 통과. `/login`에 표지 4개, `/login?error=github`에 `result`, `/onboarding`은 `/login`으로, 코드 없는 `/auth/callback`은 `/login?error=github`으로 간다. `login-github`를 누르면 Supabase 인증 주소로 가지만, 깃허브 제공자를 켜지 않아 `provider is not enabled`(400)가 나온다(3.2가 남음).
+  - 아직 하지 않은 것: 실제 로그인·로그아웃·역할 선택(3.2 깃허브 설정과 3.4 채점용 계정이 필요하고, 비밀번호는 사용자가 넣음).
+
 ### 4단계: 출제자 기능
 
 | # | 작업 | 누가 | 끝난 기준 |
