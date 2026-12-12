@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { getContest } from "@/lib/contest";
 import { getMe } from "@/lib/supabase/server";
 import { contestPhase, formatKst, PHASE_NAME } from "@/lib/time";
+import SetterPanel from "./setter-panel";
 
 // 대회 화면(설계 4절). 이름, 시작·종료 시각(KST), 순위표 링크는 누구나 본다.
-// 출제자 부분(자료, 문항, 승인, 응시 목록)과 응시자 부분은 다음 기능에서 채운다.
+// 그 대회의 출제자에게는 출제자 부분(setter-panel)을 더 그린다. 응시자 부분은 5단계에서 채운다.
 export default async function ContestPage({ params }: PageProps<"/contests/[id]">) {
   const { id } = await params;
   const contest = await getContest(id);
@@ -32,20 +33,7 @@ export default async function ContestPage({ params }: PageProps<"/contests/[id]"
         </Link>
       </p>
 
-      {isOwner ? (
-        <section className="mt-8 border-t border-zinc-200 pt-6">
-          <h2 className="text-lg font-semibold">출제자 메뉴</h2>
-          {phase === "before" ? (
-            <p className="mt-2">
-              <Link href={`/contests/${contest.id}/edit`} className="underline">
-                대회 이름과 시각 고치기
-              </Link>
-            </p>
-          ) : (
-            <p className="mt-2 text-zinc-600">대회가 시작되어 이름과 시각, 문항을 고칠 수 없습니다.</p>
-          )}
-        </section>
-      ) : null}
+      {isOwner ? <SetterPanel contest={contest} before={phase === "before"} /> : null}
     </main>
   );
 }
