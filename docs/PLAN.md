@@ -64,6 +64,23 @@
 | 2.3 | 규칙 함수(설계 3.4절)와 EXECUTE 권한 | 🤖 | 함수마다 SQL로 정상·위반 경우를 한 번씩 불러 봄 |
 | 2.4 | `db/schema.sql`로 내보내기(이후 DB를 바꿀 때마다 다시 내보냄) | 🤖 | 커밋됨 |
 
+- 2.3 출제자 응시 목록의 응시자 이름(사용자 요청, 2026-12-12):
+  - `qz_profiles`는 본인 행만 읽히므로(정책 `qz_profiles_select_own`), 출제자가 응시자의 프로필을 직접 읽을 수 없다. 이 정책은 넓히지 않는다(넓히면 응시자끼리도 이름과 역할 목록을 읽게 됨, 시험 계획 H19).
+  - 이름은 `qz_get_attempt_list(contest_id)`(`SECURITY DEFINER`)가 준다. 첫머리에서 `auth.uid()`가 그 대회의 `setter_id`인지 확인하고, 아니면 「막힘」. `qz_attempts`와 `qz_profiles`를 이어 응시마다 `display_name`, 시작·제출 시각, 지각 여부, 점수, `leave_count`만 돌려준다. 이메일, `user_id`, 역할은 돌려주지 않는다.
+  - 화면(설계 4절 `/contests/[id]`의 출제자 부분): 응시 목록 표의 행마다 첫 칸에 `display_name`을 글자로 보이고, 같은 행에 `leave-count`(숫자)를 둔다. 순서는 시작 시각 순서다. 이름이 같은 응시자가 있으면 시작 시각 칸으로 구별한다.
+  - 시험: 그 대회 출제자는 목록을 받고, 다른 출제자·응시자·외부인은 「막힘」 또는 권한 없음을 받는지 MCP SQL로 한 번씩 불러 본다.
+- 2.1~2.2 결과(2026-12-12):
+  - `apply_migration`으로 `20261212125945_qz_tables_rls`를 적용했다. 넣은 SQL은 대화에서 보인 SQL과 같고, `supabase/migrations/20261212125945_qz_tables_rls.sql`과도 같다. 적용 전에 보인 SQL과 파일이 달랐던 일은 증거 E01(`docs/evidence-log.md`)에 적었다.
+  - MCP 조회 결과: `qz_` 표 7개 모두 RLS가 켜져 있다. `anon`은 `qz_contests` SELECT만, `authenticated`는 7개 표의 SELECT만 갖는다. 정책은 SELECT 정책 7개뿐이다. `qz_set_profile`은 `authenticated`만 실행할 수 있다.
+  - 보안 권고 1건(WARN): `authenticated`가 `SECURITY DEFINER` 함수 `qz_set_profile`을 실행할 수 있음. 설계 3.3~3.4절의 「쓰기는 규칙 함수로만」에 따른 의도된 것이라 그대로 둔다.
+  - 역할 고정 시험은 **MCP SQL에서 사용자를 흉내 낸 것**이다(`set local role authenticated`와 `request.jwt.claims`). 브라우저 콘솔의 실제 거절 확인은 사용자가 나중에 한다(시험 계획 C1, H08).
+    - `authenticated`로 `qz_profiles` UPDATE·INSERT: `permission denied for table qz_profiles`
+    - `anon`으로 `qz_profiles` SELECT: `permission denied for table qz_profiles`
+    - `authenticated`로 DELETE: 승인 창에서 사용자가 거절해 **실행하지 않음**
+    - `DO` 블록(가짜 사용자 1명, 끝에 오류를 내 모두 되돌림): 처음 정하기 성공 → `qz_set_profile` 다시 부르기 「막힘: 이미 역할을 정했습니다…」 → 직접 UPDATE `permission denied` → postgres로 UPDATE해도 트리거가 「막힘: 역할은 처음 정한 뒤 바꿀 수 없습니다」 → 마지막 `role=player`
+    - 되돌림 확인(SELECT만): 가짜 사용자 0행, `qz_profiles` 0행, `auth.users` 0행
+  - `db/schema.sql`은 `pg_dump`가 없어 카탈로그 조회(SELECT만) 결과로 만들었다.
+
 ### 3단계: 로그인과 역할
 
 | # | 작업 | 누가 | 끝난 기준 |
