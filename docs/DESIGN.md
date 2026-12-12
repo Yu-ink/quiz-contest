@@ -224,7 +224,7 @@ erDiagram
 ## 5. AI 문항 초안 (공고 2.5절, 강의 6장 실패 처리)
 
 1. 출제자가 `ai-draft`를 누르면 Server Action이 먼저 자료를 저장하고(`qz_save_source`), 로그인한 사용자가 그 대회의 출제자인지 확인한다.
-2. 서버가 OpenRouter의 Chat Completions API를 `OPENROUTER_API_KEY`로 부른다. **모델은 `OPENROUTER_MODELS`에 적힌 무료 모델을 앞에서부터 하나씩 시도한다**(강의 노트). 한 모델이 실패하면(아래 실패로 보는 경우) 다음 모델로 넘어가고, 쓸 수 있는 항목을 얻으면 멈춘다. 모델마다 시간 제한은 20초, 전체는 60초이며 Route의 `maxDuration`도 그에 맞춘다.
+2. 서버가 OpenRouter의 Chat Completions API를 `OPENROUTER_API_KEY`로 부른다. **모델은 `OPENROUTER_MODELS`에 적힌 무료 모델을 앞에서부터 하나씩 시도한다**(강의 노트). 한 모델이 실패하면(아래 실패로 보는 경우) 다음 모델로 넘어가고, 쓸 수 있는 항목을 얻으면 멈춘다. 모델마다 시간 제한은 20초, AI 호출 전체는 50초다. 대회 화면(`app/contests/[id]/page.tsx`)의 `maxDuration`은 60초로 두어, 자료 저장과 초안 저장(DB)에 쓸 시간을 남긴다(2026-12-13 고침: 처음에는 전체 60초와 `maxDuration` 60초를 같게 적었으나, 그러면 DB 저장 전에 요청이 끊길 수 있음).
    - 모델 이름은 쓰기 전에 OpenRouter의 공개 모델 목록(`https://openrouter.ai/api/v1/models`)에 있고 값이 0원인지 확인한다. 무료 모델은 자주 바뀌므로 배포 전에 다시 확인한다.
    - **결정(사용자, 2026-12-12)**: `OPENROUTER_MODELS=google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,meta/muse-ember-1.1:free,openrouter/free`. 2026-12-12 12:00 UTC 목록에서 4개 모두 있고, 값이 0원이며, 글로 답하고 `response_format`(JSON)을 지원함을 확인했다. `openrouter/free`는 OpenRouter가 무료 모델 하나를 골라 주는 이름이라 마지막 대비책으로 둔다.
 3. 프롬프트로 JSON 배열을 요구한다. 항목마다 본문, 선택지 4개, 정답 번호, 판단 기준, 근거 문장(자료에서 그대로), 근거의 출처를 받는다.

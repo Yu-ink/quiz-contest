@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { makeDrafts } from "@/lib/ai";
 import { blockedMessage, createClient } from "@/lib/supabase/server";
 
 // message: 「막힘」·「실패」 안내(result), notice: 성공 안내(표지 없음)
@@ -23,6 +24,58 @@ export async function saveSource(_prev: SourceState, formData: FormData): Promis
   }
   refresh();
   return { notice: "자료를 저장했습니다.", sourceText };
+}
+
+const AI_FAIL = "실패: AI 초안을 만들지 못했습니다. 아래 「문항 넣기」 칸에 문항을 직접 넣어 주세요.";
+
+// AI 초안(공고 2.5절, 2.6.4항 ai-draft, 설계 5절).
+// 1) 자료 칸의 글을 먼저 저장한다. 그 대회의 출제자인지, 시작 전인지는 qz_save_source가 검사한다(어기면 「막힘」).
+// 2) OPENROUTER_MODELS의 무료 모델을 차례로 시도한다. 모두 실패하면 「실패」와 손으로 넣는 칸을 안내한다.
+// 3) 형식에 맞는 항목만 qz_save_question(origin='ai')로 초안으로 저장한다. 승인은 사람이 하며 같은 승인 조건을 따른다.
+export async function aiDraft(_prev: SourceState, formData: FormData): Promise<SourceState> {
+  const saved = await saveSource(null, formData);
+  if (saved?.message) return saved;
+  const contestId = String(formData.get("contest_id") ?? "");
+  const sourceText = saved?.sourceText ?? "";
+  if (!sourceText.trim()) {
+    return { message: "실패: 자료가 비어 있어 AI 초안을 만들 수 없습니다. 자료를 넣거나, 아래 「문항 넣기」 칸에 문항을 직접 넣어 주세요.", sourceText };
+  }
+
+  const result = await makeDrafts(sourceText);
+  // 서버 기록에는 모델 이름과 실패 까닭만 남긴다(키는 남기지 않음)
+  console.info("[ai-draft]", JSON.stringify(result.attempts));
+  const tried = result.attempts.map((a) => `${a.model} ${a.reason}`).join(", ");
+  if (!result.ok) {
+    return { message: `${AI_FAIL} (시도: ${tried})`, sourceText };
+  }
+
+  const supabase = await createClient();
+  let count = 0;
+  for (const item of result.items) {
+    const { error } = await supabase.rpc("qz_save_question", {
+      p_contest_id: contestId,
+      p_question_id: null,
+      p_body: item.body,
+      p_choices: item.choices,
+      p_correct_choice: item.correct,
+      p_criterion: item.criterion,
+      p_evidence: item.evidence,
+      p_evidence_source: item.evidenceSource,
+      p_origin: "ai",
+    });
+    if (error) {
+      // 저장 중에 대회가 시작된 경우 등. DB의 「막힘」을 그대로 보인다.
+      if (error.message.startsWith("막힘: ") && count === 0) return { message: error.message, sourceText };
+      continue;
+    }
+    count += 1;
+  }
+  if (count === 0) return { message: `${AI_FAIL} (AI 답을 문항으로 저장하지 못함)`, sourceText };
+  refresh();
+  return {
+    notice: `AI 초안 ${count}개를 저장했습니다(모델: ${result.model}). 아래 초안을 확인하고, 고칠 것은 고쳐 넣은 뒤 승인하세요.`,
+    sourceText,
+  };
 }
 
 export type QuestionValues = {

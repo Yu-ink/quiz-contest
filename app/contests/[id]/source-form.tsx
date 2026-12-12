@@ -1,17 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
-import { saveSource, type SourceState } from "./actions";
+import { useActionState, useState } from "react";
+import { aiDraft, saveSource, type SourceState } from "./actions";
 import { ResultSlot, useResult } from "./result-context";
 
 type Props = { contestId: string; initialText: string; editable: boolean };
 
-// 대회의 자료 칸(source-text)과 저장 단추(source-save). 시작 뒤에는 읽기만 한다.
+// 대회의 자료 칸(source-text)과 단추 2개: 자료 저장(source-save), AI 초안(ai-draft).
+// AI 초안은 이 자료 칸의 글로 만든다(공고 2.6.4항). 시작 뒤에는 자료를 읽기만 하고 단추를 숨긴다.
 export default function SourceForm({ contestId, initialText, editable }: Props) {
   const setResult = useResult();
+  const [busy, setBusy] = useState<"save" | "ai" | null>(null);
   const [state, action, pending] = useActionState<SourceState, FormData>(async (prev, formData) => {
     setResult(null); // 앞선 안내가 새 결과로 읽히지 않게 먼저 지운다
-    const next = await saveSource(prev, formData);
+    const intent = formData.get("intent") === "ai" ? "ai" : "save";
+    const next = intent === "ai" ? await aiDraft(prev, formData) : await saveSource(prev, formData);
     if (next?.message) setResult({ slot: "source", message: next.message });
     return next;
   }, null);
@@ -34,11 +37,28 @@ export default function SourceForm({ contestId, initialText, editable }: Props) 
           <button
             data-testid="source-save"
             type="submit"
+            name="intent"
+            value="save"
+            onClick={() => setBusy("save")}
             disabled={pending}
             className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
           >
             자료 저장
           </button>
+          <button
+            data-testid="ai-draft"
+            type="submit"
+            name="intent"
+            value="ai"
+            onClick={() => setBusy("ai")}
+            disabled={pending}
+            className="rounded border border-zinc-900 px-4 py-2 disabled:opacity-50"
+          >
+            AI로 초안 만들기
+          </button>
+          {pending && busy === "ai" ? (
+            <span className="text-sm text-zinc-600">AI가 초안을 만드는 중입니다(최대 1분)…</span>
+          ) : null}
           {state?.notice && !pending ? <span className="text-sm text-green-700">{state.notice}</span> : null}
         </div>
       ) : null}
