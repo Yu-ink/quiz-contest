@@ -22,6 +22,7 @@ Supabase: Auth(깃허브, 이메일·비밀번호) + Postgres(RLS, 규칙 함수
   - **8장 방식(DB)**: 모든 `qz_` 테이블에 RLS를 켠다. `anon`과 `authenticated`에서 쓰기 권한(INSERT, UPDATE, DELETE)을 모두 거둔다. 쓰기는 규칙을 검사하는 DB 함수로만 한다.
   - 까닭: publishable 키는 공개되므로, 누가 앱을 거치지 않고 Supabase에 바로 요청해도 같은 규칙이 지켜져야 한다.
 - **Supabase secret 키는 쓰지 않는다.** 앱의 모든 DB 호출은 사용자 세션(또는 외부인이면 publishable 키)으로 하고, 권한은 RLS와 함수가 판단한다. 그러므로 secret 키를 환경 변수에 둘 일도, 샐 일도 없다(공고 3.2절 3번).
+- **Next.js 설정**: `create-next-app`(16.5.1)이 기본으로 켜는 `cacheComponents`는 끈다. 이 기능은 화면을 옮겨 가도 앞 화면을 `<Activity hidden>`으로 DOM에 남겨 둔다(`node_modules/next/dist/docs/app/api-reference/config/next-config-js/cacheComponents.md` 「Navigation with Activity」). 그러면 `result`, `start-attempt` 같은 표지가 한 화면에 두 개씩 생겨 채점 프로그램이 엉뚱한 요소를 잡을 수 있다(공고 3.2절 5번). 이 앱은 화면마다 로그인한 사용자에 따라 달라 캐시의 이점도 작다.
 - **모든 시각 판단은 DB의 `now()`로 한다**(서버 시각, 공고 2.2절 5번). 브라우저가 보낸 시각, 점수, 지각 여부는 쓰지 않는다.
 
 ## 2. 환경 변수
