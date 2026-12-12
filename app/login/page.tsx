@@ -9,7 +9,8 @@ const ERRORS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
   // 주소에 든 글을 그대로 보이지 않고, 정해 둔 안내만 고른다
-  const initialMessage = typeof error === "string" ? (ERRORS[error] ?? null) : null;
+  // Object.hasOwn: "constructor"처럼 객체의 기본 속성 이름이 걸리지 않게 한다(증거 E02)
+  const initialMessage = typeof error === "string" && Object.hasOwn(ERRORS, error) ? ERRORS[error] : null;
 
   return (
     <main>
