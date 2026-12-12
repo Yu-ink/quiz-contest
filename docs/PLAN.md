@@ -48,6 +48,12 @@
 | 1.8 | Supabase MCP를 `project_ref`로 **이 프로젝트 하나에만** 연결, Playwright MCP 연결 | 🧑🤖 | 클로드가 두 MCP를 부를 수 있고, Supabase MCP가 다른 프로젝트를 보지 못함 |
 
 - 1.8 Supabase MCP(2026-12-12): `claude mcp add --scope local --transport http supabase "https://mcp.supabase.com/mcp?project_ref=vceoyimhystgdfvmchkv"`. local 범위라 설정은 사용자 홈의 `.claude.json`에서 이 폴더 항목에만 들어가고 저장소에는 들어가지 않는다. 인증은 사용자가 브라우저에서 한다.
+- 1.8 Supabase MCP 확인(2026-12-12, 조회만 함):
+  - `get_project_url` → `https://vceoyimhystgdfvmchkv.supabase.co`. 1.7의 프로젝트 ID와 같다.
+  - `list_tables`(`public`) → `{"tables":[]}`. 아직 표가 없다. 모든 스키마로 조회하면 Supabase 기본 표(`auth.*`, `storage.*`, `realtime.*`, `vault.secrets`)만 있고, 사용자 데이터 표는 모두 0행이다.
+  - 다른 프로젝트: `ToolSearch`로 `list_projects`, `get_project`, `list_organizations`를 찾으면 `No matching deferred tools found`. 프로젝트·조직을 조회하는 도구가 없어 Supabase MCP는 다른 프로젝트를 보지 못한다. 다만 계정에 다른 프로젝트가 실제로 있는지는 MCP로 알 수 없다.
+  - 프로젝트 이름은 `get_project`가 없어 MCP로 알 수 없다. 대시보드에서 확인한다.
+  - Playwright MCP 연결은 아직 확인하지 않았다.
 
 ### 2단계: DB (설계 3절)
 
