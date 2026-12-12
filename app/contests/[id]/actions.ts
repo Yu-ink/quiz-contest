@@ -24,3 +24,60 @@ export async function saveSource(_prev: SourceState, formData: FormData): Promis
   refresh();
   return { notice: "자료를 저장했습니다.", sourceText };
 }
+
+export type QuestionValues = {
+  body: string;
+  choices: [string, string, string, string];
+  correct: string;
+  criterion: string;
+  evidence: string;
+  evidenceSource: string;
+};
+// values: 저장에 실패했을 때만 칸에 다시 채울 값. 성공하면 빈 양식으로 돌아간다.
+export type QuestionState = { message?: string; notice?: string; values?: QuestionValues } | null;
+
+// 문항을 손으로 넣어 초안으로 저장(공고 2.6.4항 question-save, 2.2절 2번).
+// 출제자·시작 전·본문·선택지 4개·정답 1~4 검사와 「새 문항은 초안」은 qz_save_question이 한다.
+export async function saveQuestion(_prev: QuestionState, formData: FormData): Promise<QuestionState> {
+  const contestId = String(formData.get("contest_id") ?? "");
+  const values: QuestionValues = {
+    body: String(formData.get("body") ?? ""),
+    choices: [1, 2, 3, 4].map((n) => String(formData.get(`choice_${n}`) ?? "")) as QuestionValues["choices"],
+    correct: String(formData.get("correct") ?? "").trim(),
+    criterion: String(formData.get("criterion") ?? ""),
+    evidence: String(formData.get("evidence") ?? ""),
+    evidenceSource: String(formData.get("evidence_source") ?? ""),
+  };
+  // 숫자가 아니면 null로 넘겨 DB가 「막힘: 정답은 1~4…」로 막게 한다
+  const correct = /^\d{1,2}$/.test(values.correct) ? Number(values.correct) : null;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("qz_save_question", {
+    p_contest_id: contestId,
+    p_question_id: null,
+    p_body: values.body,
+    p_choices: values.choices,
+    p_correct_choice: correct,
+    p_criterion: values.criterion,
+    p_evidence: values.evidence,
+    p_evidence_source: values.evidenceSource,
+    p_origin: "manual",
+  });
+  if (error) {
+    return { message: blockedMessage(error.message, "막힘: 문항을 저장하지 못했습니다"), values };
+  }
+  refresh();
+  return { notice: "문항을 초안으로 저장했습니다. 아래 초안 목록에서 확인하고 승인하세요." };
+}
+
+export type RowActionState = { message?: string } | null;
+
+// 문항 삭제. 그 대회의 출제자인지와 시작 전인지는 qz_delete_question이 검사한다.
+export async function deleteQuestion(_prev: RowActionState, formData: FormData): Promise<RowActionState> {
+  const questionId = String(formData.get("question_id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("qz_delete_question", { p_question_id: questionId });
+  if (error) return { message: blockedMessage(error.message, "막힘: 문항을 지우지 못했습니다") };
+  refresh();
+  return null;
+}
