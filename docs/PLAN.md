@@ -107,6 +107,13 @@
   - `/onboarding`: 표시 이름과 역할을 `qz_set_profile`로 한 번 정한다. 모든 화면 위에 `logout`(로그인 상태) 또는 로그인 링크가 있다.
   - 로컬 확인(로그인하지 않고 한 것): 빌드·린트 통과. `/login`에 표지 4개, `/login?error=github`에 `result`, `/onboarding`은 `/login`으로, 코드 없는 `/auth/callback`은 `/login?error=github`으로 간다. `login-github`를 누르면 Supabase 인증 주소로 가지만, 깃허브 제공자를 켜지 않아 `provider is not enabled`(400)가 나온다(3.2가 남음).
   - 아직 하지 않은 것: 실제 로그인·로그아웃·역할 선택(3.2 깃허브 설정과 3.4 채점용 계정이 필요하고, 비밀번호는 사용자가 넣음).
+  - 보안 리뷰어 점검(2026-12-13). 지적마다 직접 실행해 받아들일지 정했다.
+    - ① 콜백 `next`가 탭·줄바꿈 문자로 거르기를 통과함: 받아들임.
+    - ② `/login?error=constructor` 등이 500을 냄: 받아들임.
+    - ①·②는 둘 다 고치기 전 `291c9cc`에서 재현했고, `00537b1`에서 고쳤다(증거 E02).
+    - ③ `appOrigin()`이 `host` 헤더를 믿음: 지금은 고치지 않는다. 브라우저는 남의 요청 헤더를 바꿀 수 없고, Supabase는 Redirect URLs에 없는 주소로 돌려보내지 않는다. 다만 Redirect URLs에 `**` 같은 넓은 값이 없어야 한다. 3.2·7.2에서 🧑가 확인한다.
+    - ④ 익명 로그인(anonymous sign-in)이 꺼져 있는지: MCP로 Auth 설정을 읽는 도구가 없어 확인하지 못했다. 🧑가 대시보드(Authentication → Sign In / Providers)에서 꺼져 있는지 확인한다.
+  - 개발 서버가 3000번이 아닌 3001번 포트로 떴다(3000번을 다른 프로그램이 쓰는 중). 로컬에서 깃허브 로그인을 시험하려면 Redirect URLs에 `http://localhost:3001/auth/callback`도 넣거나, 3000번을 비운다.
 
 ### 4단계: 출제자 기능
 
