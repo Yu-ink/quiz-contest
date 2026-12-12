@@ -22,6 +22,7 @@ Supabase: Auth(깃허브, 이메일·비밀번호) + Postgres(RLS, 규칙 함수
   - **8장 방식(DB)**: 모든 `qz_` 테이블에 RLS를 켠다. `anon`과 `authenticated`에서 쓰기 권한(INSERT, UPDATE, DELETE)을 모두 거둔다. 쓰기는 규칙을 검사하는 DB 함수로만 한다.
   - 까닭: publishable 키는 공개되므로, 누가 앱을 거치지 않고 Supabase에 바로 요청해도 같은 규칙이 지켜져야 한다.
 - **Supabase secret 키는 쓰지 않는다.** 앱의 모든 DB 호출은 사용자 세션(또는 외부인이면 publishable 키)으로 하고, 권한은 RLS와 함수가 판단한다. 그러므로 secret 키를 환경 변수에 둘 일도, 샐 일도 없다(공고 3.2절 3번).
+  - DB 비밀번호가 든 `DATABASE_URL`로 바로 접속하는 코드도 두지 않는다. secret 키나 `DATABASE_URL`로 접속하면 RLS가 걸리지 않아, 그 코드가 사용자와 역할을 하나하나 직접 검사해야 한다(강의 노트). 이 앱은 publishable 키와 로그인 토큰으로만 접속해 7장 방식과 8장 방식이 두 겹으로 걸리게 한다.
 - **Next.js 설정**: `create-next-app`(16.5.1)이 기본으로 켜는 `cacheComponents`는 끈다. 이 기능은 화면을 옮겨 가도 앞 화면을 `<Activity hidden>`으로 DOM에 남겨 둔다(`node_modules/next/dist/docs/app/api-reference/config/next-config-js/cacheComponents.md` 「Navigation with Activity」). 그러면 `result`, `start-attempt` 같은 표지가 한 화면에 두 개씩 생겨 채점 프로그램이 엉뚱한 요소를 잡을 수 있다(공고 3.2절 5번). 이 앱은 화면마다 로그인한 사용자에 따라 달라 캐시의 이점도 작다.
 - **모든 시각 판단은 DB의 `now()`로 한다**(서버 시각, 공고 2.2절 5번). 브라우저가 보낸 시각, 점수, 지각 여부는 쓰지 않는다.
 
@@ -32,7 +33,7 @@ Supabase: Auth(깃허브, 이메일·비밀번호) + Postgres(RLS, 규칙 함수
 | `NEXT_PUBLIC_SUPABASE_URL` | 브라우저·서버 | Supabase 프로젝트 주소 |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 브라우저·서버 | publishable 키(공개되어도 되는 값) |
 | `OPENROUTER_API_KEY` | **서버만** | 오픈라우터 키. `NEXT_PUBLIC_`을 붙이지 않는다 |
-| `OPENROUTER_MODEL` | 서버만 | AI 초안에 쓸 모델 이름 |
+| `OPENROUTER_MODELS` | 서버만 | AI 초안에 쓸 무료 모델 이름들. 쉼표로 나누고, 적힌 순서대로 시도한다(5절) |
 | `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` | Vercel이 넣음 | `build-sha`에 앞 7자리를 보인다 |
 
 - `.env.local`은 `.gitignore`에 넣어 커밋하지 않는다. 저장소에는 값이 빈 `.env.example`만 둔다.
@@ -147,11 +148,13 @@ erDiagram
 | `qz_responses` | 없음 | SELECT | 응시자 본인만 |
 
 - 어떤 테이블에도 INSERT, UPDATE, DELETE 정책과 권한을 두지 않는다. 쓰기는 3.4절의 함수로만 한다.
+- **결정: 쓰기를 `with check` 정책 대신 권한 회수 + 규칙 함수로 막는다.** 강의 노트는 `with check`로 남의 `user_id`, 점수, 역할을 넣거나 바꾸지 못하게 하고 역할 변경은 DB가 막으라고 한다. `with check (player_id = auth.uid())`는 남의 행은 막지만, **자기 행의 점수·제출 시각·지각 여부·역할**을 본인이 바꾸는 것은 통과시킨다. 이 앱의 규칙(점수는 서버가 채점, 시각은 DB `now()`, 역할은 한 번만)은 대부분 자기 행에 관한 것이라, 쓰기 권한 자체를 거두고 함수가 검사하는 편이 더 넓게 막는다. 남의 `user_id`·점수·역할을 넣거나 바꾸는 요청은 권한이 없어 DB가 거절하고, 역할 변경은 `qz_set_profile`이 막는다. 이 거절은 시험 계획 H07·H08·H21과 5.1절 권한 조회로 직접 확인한다.
 - 응시자는 `qz_questions`를 직접 읽지 못한다. 문항은 함수가 정답을 뺀 채로 돌려준다.
 
 ### 3.4 규칙 함수 (DB가 규칙을 막는 곳)
 
 - 모두 `SECURITY DEFINER`, `SET search_path = public, pg_temp`로 만든다. 첫 줄에서 `auth.uid()`와 역할을 확인한다.
+  - `SECURITY DEFINER` 함수 안에서는 테이블 주인 권한으로 돌아 RLS가 걸리지 않는다. 그러므로 함수마다 「누가, 어느 행을」 바꾸는지를 RLS에 맡기지 않고 직접 검사한다(강의 노트: RLS가 안 걸리는 코드는 사용자·역할을 직접 검사).
 - `EXECUTE`는 `PUBLIC`에서 거둔 뒤 필요한 역할(`authenticated`, 순위표만 `anon`도)에만 준다.
 - 규칙을 어기면 `raise exception '막힘: …'`으로 끝낸다. 앱은 이 글을 그대로 `result`에 보인다.
 
@@ -220,10 +223,11 @@ erDiagram
 ## 5. AI 문항 초안 (공고 2.5절, 강의 6장 실패 처리)
 
 1. 출제자가 `ai-draft`를 누르면 Server Action이 먼저 자료를 저장하고(`qz_save_source`), 로그인한 사용자가 그 대회의 출제자인지 확인한다.
-2. 서버가 OpenRouter의 Chat Completions API를 `OPENROUTER_API_KEY`로 부른다. 모델은 `OPENROUTER_MODEL`이고, 시간 제한은 30초다.
+2. 서버가 OpenRouter의 Chat Completions API를 `OPENROUTER_API_KEY`로 부른다. **모델은 `OPENROUTER_MODELS`에 적힌 무료 모델을 앞에서부터 하나씩 시도한다**(강의 노트). 한 모델이 실패하면(아래 실패로 보는 경우) 다음 모델로 넘어가고, 쓸 수 있는 항목을 얻으면 멈춘다. 모델마다 시간 제한은 20초, 전체는 60초이며 Route의 `maxDuration`도 그에 맞춘다.
+   - 모델 이름은 쓰기 전에 OpenRouter의 공개 모델 목록(`https://openrouter.ai/api/v1/models`)에 있고 값이 0원인지 확인한다. 무료 모델은 자주 바뀌므로 배포 전에 다시 확인한다.
 3. 프롬프트로 JSON 배열을 요구한다. 항목마다 본문, 선택지 4개, 정답 번호, 판단 기준, 근거 문장(자료에서 그대로), 근거의 출처를 받는다.
 4. 응답을 파싱하고 형식을 검사한다. 맞는 항목만 `qz_save_question(..., origin='ai')`로 **초안**으로 저장한다. 승인은 사람이 하며, 같은 승인 조건을 따른다.
-5. 실패하면 `result`에 「실패: AI 초안을 만들지 못했습니다. 아래 칸에 문항을 직접 넣어 주세요.」를 보이고 손으로 넣는 양식으로 안내한다.
+5. **모든 모델이** 실패하면 `result`에 「실패: AI 초안을 만들지 못했습니다. 아래 칸에 문항을 직접 넣어 주세요.」를 보이고 손으로 넣는 양식으로 안내한다.
    - 실패로 보는 경우: 키나 모델이 없음, 네트워크 오류나 시간 초과, HTTP 오류, 파싱 실패, 쓸 수 있는 항목이 0개.
 
 ## 6. 폴더 구조 (예정)
