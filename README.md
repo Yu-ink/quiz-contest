@@ -47,4 +47,4 @@ npm run dev
 
 ## 문서 위치
 
-단계별 문서는 공고 3.3절 2번의 기본 경로에 있다: `docs/PRD.md`, `docs/DESIGN.md`, `docs/PLAN.md`, `docs/TEST-PLAN.md`. DB 정의는 `db/schema.sql`, 마이그레이션은 `supabase/migrations/`, 시험 결과는 `tests/results/`, 클로드의 잘못을 고친 기록은 `docs/evidence-log.md`에 있다. 커스텀 명령어는 `.claude/commands/`, 스킬은 `.claude/skills/`, 서브에이전트는 `.claude/agents/`에 있다.
+단계별 문서는 공고 3.3절 2번의 기본 경로에 있다: `docs/PRD.md`, `docs/DESIGN.md`, `docs/PLAN.md`, `docs/TEST-PLAN.md`. DB 정의는 `db/schema.sql`, 마이그레이션은 `supabase/migrations/`, 시험 결과는 `tests/results/`, 클로드의 잘못을 고친 기록은 `docs/evidence-log.md`에 있다. 보고서(PDF)는 `report/`에 둔다. 커스텀 명령어는 `.claude/commands/`, 스킬은 `.claude/skills/`, 서브에이전트는 `.claude/agents/`에 있다.
