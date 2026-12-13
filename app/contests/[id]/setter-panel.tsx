@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Contest } from "@/lib/contest";
 import { formatKst } from "@/lib/time";
 import Link from "next/link";
+import AttemptList from "./attempt-list";
 import { ResultProvider } from "./result-context";
 import QuestionCard, { type Question } from "./question-card";
 import QuestionForm from "./question-form";
@@ -120,6 +121,8 @@ export default async function SetterPanel({ contest, before }: { contest: Contes
           </ul>
         )}
       </section>
+
+      <AttemptList contestId={contest.id} />
     </ResultProvider>
   );
 }

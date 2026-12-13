@@ -81,3 +81,19 @@ export const PHASE_NAME: Record<ContestPhase, string> = {
 export function msUntil(value: string, now = Date.now()): number {
   return Date.parse(value) - now;
 }
+
+const KST_SECONDS = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+// 초까지 보이는 한국 시각: 12-13 15:06:02 (응시 목록에서 이름이 같은 응시자를 시작 시각으로 구별하려고 씀)
+export function formatKstSeconds(value: string | Date): string {
+  const p = Object.fromEntries(KST_SECONDS.formatToParts(new Date(value)).map((x) => [x.type, x.value]));
+  return `${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+}
