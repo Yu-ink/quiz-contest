@@ -193,6 +193,14 @@
 | 6.1 | 순위표(외부인 포함, 숫자만, 1·1·3 순위, 지각·미제출 제외) | 🤖 | |
 | 6.2 | 출제자의 응시 목록(`leave-count`) | 🤖 | |
 
+- 6.1·6.2 코드(2026-12-13, 커밋 `24fd723`):
+  - 6.1 순위표 `/contests/[id]/leaderboard`: `qz_get_leaderboard` 결과를 표로. 행마다 `leaderboard-row` 안에 `rank`, `name`, `score`, `elapsed`(숫자만, 단위 글은 머리줄에만). 머리줄에는 표지를 두지 않음.
+  - 6.2 응시 목록: 대회 화면의 출제자 부분 맨 아래 「응시 목록」 표. `qz_get_attempt_list` 결과를 시작 순서로, 이름·시작(초까지)·제출·상태·점수와 `leave-count`(숫자만) 칸.
+  - 확인(클로드): `npm run lint` 출력 없음, `npm run build` 통과.
+    - 외부인으로 대회 A의 순위표를 열고 공고 2.6.11항 점검 코드와 같은 목록으로 표지를 셈: ① `leaderboard-row, rank, name, score, elapsed, build-sha, submitter`, ② 없음. 행은 `["1","응시자1","1","45"]` 하나. 지각한 응시자2는 없음.
+    - MCP SQL: `anon`으로 `qz_get_leaderboard` → `{"rank":1,"display_name":"응시자1","score":1,"elapsed":45}`. 출제자1로 흉내 내어 `qz_get_attempt_list` → 응시자1(1점, 이탈 0), 응시자2(지각, 0점, 이탈 9) 2행. 출제자2로 흉내 내면 「막힘: 이 대회의 출제자만 볼 수 있습니다」. 셋 다 읽기만 하는 함수이고, 흉내 낸 것은 `begin … rollback` 안에서 함.
+  - 아직: 출제자1로 로그인한 화면의 응시 목록 확인(사용자), 1·1·3 같은 순위(R18, 같은 점수·시간 응시를 만들어야 함).
+
 ### 7단계: 배포
 
 | # | 작업 | 누가 | 끝난 기준 |
