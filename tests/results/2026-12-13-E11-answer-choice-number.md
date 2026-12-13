@@ -20,3 +20,17 @@ $ git log -1 --oneline
 
 - 표지 `label`의 자식 `span`이 `[e,") ",c]`(자리 번호, 「) 」, 선택지 글)이다. 표지 요소의 글은 「1) 선택지」가 된다.
 - 대조: 같은 빌드의 `.next/server`에서 `"data-testid":"my-choice",children:c.my_choice??"고르지 않음"`(선택지 글만).
+
+## 다. 고친 뒤 (Bash, 2026-12-13 22:46 KST)
+
+고친 커밋 `109119b`: 표지 `label` 안에는 라디오와 선택지 글만 두고, 자리 번호 「1)」은 `label` 옆의 형제 요소(`aria-hidden`)로 옮김. 커밋 전 점검: 비밀 값 0건, `npm run lint` 종료 코드 0, `npm run build` 종료 코드 0, 표지 40개 그대로. 그 빌드의 산출물을 같은 명령으로 다시 찾음.
+
+```
+$ git log -1 --oneline
+109119b 고침: answer-choice 글을 선택지 글과 똑같게, 자리 번호는 label 밖으로(E11, 고치기 전 a29c98b)
+$ grep -rhoE '"data-testid":"answer-choice".{0,270}' .next/static
+"data-testid":"answer-choice",className:"flex cursor-pointer items-center gap-2",children:[(0,b.jsx)("input",{type:"radio",name:`q-${a.position}`,value:e,checked:l[a.position]===e,onChange:()=>m(b=>({...b,[a.position]:e})),disabled:t}),(0,b.jsx)("span",{children:c})]})]},e)})})]},a.position))}),(0,
+```
+
+- 표지 `label`의 자식은 라디오와 `span`(`children:c`, 선택지 글만). 번호는 바로 앞 형제 `("span",{"aria-hidden":"true",…,children:[e,")"]})`에 있음(같은 명령을 앞 120자까지 넓혀 확인).
+- 한계: 배포 화면에서 표지 글을 읽지 못했다. Playwright 응시자1 탭(22:45:30 KST, 배포 `a29c98b`로 아직 고치기 전)으로 응시 화면을 열었으나, 제출을 마친 응시라 `/my`로 넘어가 `attempt-question` 0개. 진행 중인 대회의 내지 않은 응시가 있어야 화면으로 확인할 수 있다.

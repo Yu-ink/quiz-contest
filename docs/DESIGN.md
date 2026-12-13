@@ -203,7 +203,7 @@ erDiagram
 | `/contests/[id]` | 누구나 | 이름, 시작·종료 시각(KST로 표시), `leaderboard-link`. 아래는 역할별 |
 | └ 그 대회 출제자 | | `source-text`, `source-save`, `ai-draft`, 문항 양식(`question-body`, `question-choice-1~4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`), 초안 카드 목록(카드마다 본문 글자 + `question-approve`), 승인 문항 목록(승인 취소는 `question-unapprove`), 응시 목록(응시마다 `leave-count`). 시작 뒤에는 바꾸는 단추를 숨기거나 막음 |
 | └ 응시자 | | 응시 전이면 `start-attempt`(조건이 안 되면 누를 수 없게 하고 까닭을 보임). 응시 중이면 「이어 풀기」 링크(`start-attempt` 아님). 제출했으면 `my-answers-link` |
-| `/contests/[id]/attempt` | 응시자 본인 | 문항 **전체를 한 화면**에. 문항마다 `attempt-question`이고, 그 안에 `answer-choice` 4개. `answer-choice`는 라디오와 선택지 글을 함께 감싼 `label`에 붙인다(표지 요소의 글로 선택지를 찾을 수 있게, label을 누르면 라디오가 골라짐. 2026-12-13 고침, 증거 E07: 처음에는 글자 없는 라디오 `input`에 붙였음). 남은 시간, 이탈 횟수 안내, `submit-answers`, `result`. 제한 시간이 지나도 문항과 선택지를 남겨 두고, **선택지와 제출 단추를 비활성으로 만들지 않는다**(채점은 약 315초 뒤에 답을 골라 냄, 공고 2.2절 5번). 이때 「제한 시간이 지났습니다. 지금 내면 지각(0점)으로 기록됩니다」를 보임 |
+| `/contests/[id]/attempt` | 응시자 본인 | 문항 **전체를 한 화면**에. 문항마다 `attempt-question`이고, 그 안에 `answer-choice` 4개. `answer-choice`는 라디오와 선택지 글을 함께 감싼 `label`에 붙인다(표지 요소의 글로 선택지를 찾을 수 있게, label을 누르면 라디오가 골라짐. 2026-12-13 고침, 증거 E07: 처음에는 글자 없는 라디오 `input`에 붙였음). 자리 번호 「1)」은 label 밖 형제 요소에 두어 표지 요소의 글이 선택지 글과 똑같게 한다(2026-12-13 고침, 증거 E11). 남은 시간, 이탈 횟수 안내, `submit-answers`, `result`. 제한 시간이 지나도 문항과 선택지를 남겨 두고, **선택지와 제출 단추를 비활성으로 만들지 않는다**(채점은 약 315초 뒤에 답을 골라 냄, 공고 2.2절 5번). 이때 「제한 시간이 지났습니다. 지금 내면 지각(0점)으로 기록됩니다」를 보임 |
 | `/contests/[id]/my` | 응시자 본인 | `my-answers` 안에 `my-score`, 문항마다 `my-answer-row`(그 안에 `my-choice`, 공개 뒤에만 `correct-choice`) |
 | `/contests/[id]/leaderboard` | 누구나 | `leaderboard-row`마다 `rank`, `name`, `score`, `elapsed`(숫자만) |
 
