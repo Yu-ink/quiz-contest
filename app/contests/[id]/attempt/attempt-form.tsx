@@ -104,20 +104,24 @@ export default function AttemptForm({ contestId, attemptId, remainingSeconds, le
                 const slot = i + 1;
                 // 표지는 라디오와 선택지 글을 함께 감싼 label에 둔다(증거 E07).
                 // 그래야 표지 요소에 선택지 글이 들어 있어 글로 찾을 수 있고, label을 누르면 안의 라디오가 골라진다.
+                // 자리 번호 「1)」은 label 밖에 두어, 표지 요소의 글이 선택지 글과 똑같게 한다(증거 E11).
                 return (
-                  <label key={slot} data-testid="answer-choice" className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      name={`q-${q.position}`}
-                      value={slot}
-                      checked={answers[q.position] === slot}
-                      onChange={() => setAnswers((a) => ({ ...a, [q.position]: slot }))}
-                      disabled={submitted}
-                    />
-                    <span>
-                      {slot}) {choice}
+                  <div key={slot} className="flex items-center gap-2">
+                    <span aria-hidden="true" className="w-5 text-zinc-500">
+                      {slot})
                     </span>
-                  </label>
+                    <label data-testid="answer-choice" className="flex cursor-pointer items-center gap-2">
+                      <input
+                        type="radio"
+                        name={`q-${q.position}`}
+                        value={slot}
+                        checked={answers[q.position] === slot}
+                        onChange={() => setAnswers((a) => ({ ...a, [q.position]: slot }))}
+                        disabled={submitted}
+                      />
+                      <span>{choice}</span>
+                    </label>
+                  </div>
                 );
               })}
             </div>
