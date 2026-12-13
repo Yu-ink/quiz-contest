@@ -2,6 +2,9 @@
 -- 내보낸 때: 2026-12-12, 마이그레이션 20261212125945_qz_tables_rls, 20261212131327_qz_rule_functions 적용 뒤
 -- 고친 때: 2026-12-13, 20261213082017_qz_anon_contests_columns 적용 뒤. 이 마이그레이션은 표 권한만 바꾸므로
 --   표 권한 부분만 information_schema.role_table_grants·column_privileges를 다시 조회해 바꿈(나머지는 그대로).
+-- 마감 전 대조: 2026-12-14, Supabase MCP로 카탈로그를 다시 조회해 이 파일과 대조함. 함수 17개 md5, 제약 35, 색인 5,
+--   열 39, RLS 7, 정책 7, 표·열 권한, 함수 실행 권한, 트리거 1이 모두 같아 정의는 바꾸지 않음
+--   (기록: tests/results/2026-12-14-schema-check.md).
 -- 내보낸 방법: 이 PC에 pg_dump가 없어 Supabase MCP execute_sql로 카탈로그를 조회(SELECT만)하고
 --   pg_get_constraintdef, pg_get_indexdef, pg_policies, pg_get_functiondef, pg_get_triggerdef 결과를 그대로 옮김.
 --   권한 줄은 information_schema.role_table_grants와 pg_proc.proacl의 조회 결과로 적음.
