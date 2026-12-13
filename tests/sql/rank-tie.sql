@@ -63,6 +63,8 @@ begin
   for v_player in
     select * from (values ('응시자1', 5), ('응시자2', 5), ('응시자3', 3)) as x(name, correct_count)
   loop
+    -- 앞 응시자를 흉내 낸 채로 qz_profiles를 읽으면 RLS(본인 행만) 때문에 NULL이 된다(증거 E08). 먼저 되돌린다.
+    perform set_config('role', 'none', true);
     select user_id into v_uid from public.qz_profiles where display_name = v_player.name;
 
     perform set_config('role', 'authenticated', true);
