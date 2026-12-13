@@ -42,4 +42,5 @@ $ grep -rhoE ".{0,40}\"data-testid\":\"answer-choice\".{0,140}" .next/static/chu
 ```
 
 - 표지가 `jsxs)("label",{"data-testid":"answer-choice",…,children:[jsx)("input",{type:"radio",…})…]})`, 곧 라디오와 선택지 글(`<span>`)을 감싼 label에 붙음. `npm run lint` 출력 없음(커밋 전 같은 작업 트리에서 실행).
-- 아직: 로그인한 응시 화면에서 표지 요소의 글이 선택지 글인지, label을 누르면 라디오가 골라지는지 사용자의 브라우저 확인.
+- 로그인한 응시 화면(사용자, 2026-12-13 15:43 KST, 코드 `3792d83` 위의 개발 서버 3001번, 대회 B `9ff99161-…`, 응시자3): 1~4번 「통과」. ① 콘솔에서 `answer-choice`의 글 24개가 선택지 글 ② 선택지 글을 눌러 라디오가 골라짐 ③ 표지 점검 코드 ①에 `attempt-question, answer-choice, submit-answers`, ② 없음 ④ 「제출: …」. 콘솔 화면 캡처는 사용자가 가짐(있으면 이름을 채움: (　)).
+- 대조(클로드): 서버 로그 `startAttempt` → `submitAnswers("589a505b-…", {"1":1,"2":3,"3":3,…})`. MCP SELECT(15:44:02 KST): 응시자3, 시작 15:43:01, 제출 15:43:18, 17초, 지각 false, 점수 6, 고른 답 6, 문항 6.
