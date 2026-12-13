@@ -102,23 +102,22 @@ export default function AttemptForm({ contestId, attemptId, remainingSeconds, le
             <div className="mt-2 space-y-1">
               {q.choices.map((choice, i) => {
                 const slot = i + 1;
-                const inputId = `q${q.position}-c${slot}`;
+                // 표지는 라디오와 선택지 글을 함께 감싼 label에 둔다(증거 E07).
+                // 그래야 표지 요소에 선택지 글이 들어 있어 글로 찾을 수 있고, label을 누르면 안의 라디오가 골라진다.
                 return (
-                  <div key={slot} className="flex items-center gap-2">
+                  <label key={slot} data-testid="answer-choice" className="flex cursor-pointer items-center gap-2">
                     <input
-                      data-testid="answer-choice"
                       type="radio"
-                      id={inputId}
                       name={`q-${q.position}`}
                       value={slot}
                       checked={answers[q.position] === slot}
                       onChange={() => setAnswers((a) => ({ ...a, [q.position]: slot }))}
                       disabled={submitted}
                     />
-                    <label htmlFor={inputId}>
+                    <span>
                       {slot}) {choice}
-                    </label>
-                  </div>
+                    </span>
+                  </label>
                 );
               })}
             </div>
