@@ -76,3 +76,8 @@ export const PHASE_NAME: Record<ContestPhase, string> = {
   running: "진행 중",
   ended: "끝남",
 };
+
+// 지금부터 그 시각까지 남은 밀리초(지났으면 음수). 화면이 시작·종료 때 단추를 바꾸는 데만 쓴다.
+export function msUntil(value: string, now = Date.now()): number {
+  return Date.parse(value) - now;
+}
