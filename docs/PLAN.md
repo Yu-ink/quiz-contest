@@ -209,7 +209,7 @@
 - `security-reviewer`, `rule-reviewer`를 동시에 돌림. 둘 다 읽기만 했고 MCP가 없어 「`db/schema.sql` = 지금 DB」를 전제로 함.
 - 전제 확인(클로드, MCP SELECT만): `qz_` 표 7개 RLS 켬, 표 권한은 `anon` `qz_contests` SELECT와 `authenticated` 7개 SELECT뿐, 열 단위 쓰기 권한 0행, 정책 7개 모두 SELECT, 함수 17개 모두 `search_path=public, pg_temp`, `anon` 실행 가능은 `qz_get_leaderboard`뿐, 도우미·트리거 함수는 둘 다 실행 불가. schema.sql과 같음.
 - 보안: 높음·중간 없음. 지적과 판단(클로드가 코드·schema.sql을 직접 읽어 확인, 재현 SQL은 실행하지 않음):
-  - S1 시작 시각 경계 경합(규칙 리뷰 R8과 같음, 낮음): `qz_start_attempt`가 대회 행을 잠그지 않음(schema.sql 633). 맞음. 창은 수 ms이고 PostgREST로 노리기 어려움. 고치지 않고 보고서의 「해결하지 못한 문제」에 적자고 클로드가 제안함(사용자의 명시적 결정은 아직 받지 않음).
+  - S1 시작 시각 경계 경합(규칙 리뷰 R8과 같음, 낮음): `qz_start_attempt`가 대회 행을 잠그지 않음(schema.sql 633). 맞음. 창은 수 ms이고 PostgREST로 노리기 어려움. 고치지 않고 보고서의 「해결하지 못한 문제」에 적자고 클로드가 제안함. **사용자 결정(2026-12-13 17:3x KST): 고치지 않고 보고서 「해결하지 못한 문제」에 적음.**
   - S2 대회 개최·AI 초안 횟수 제한 없음(낮음): 맞음. 고치지 않음(공고에 제한 규칙 없음, AI 실패는 「실패」 안내로 처리됨). 보고서의 「해결하지 못한 문제」 후보.
   - S3 자료·문항 글 길이 상한 없음(낮음): 맞음(schema.sql의 `char_length` 검사는 표시 이름·대회 이름뿐). 고치지 않음. 보고서 후보.
   - S4 외부인에게 `setter_id` 보임(참고): 의도된 것(대회 목록 공개). 받아들이지 않음.
@@ -269,7 +269,7 @@
 - 8.2 준비(2026-12-13, 커밋 `b08e97c`): 콘솔 코드 `tests/holes/console/c1-anon.js`(외부인 13건), `c1-player.js`(응시자1 21건). publishable 키는 실행할 때 묻고 파일에는 적지 않음. 응시자 코드는 그 창의 로그인 쿠키에서 토큰을 읽어 그 창 안에서만 씀.
   - 클로드의 미리 돌려 보기(외부인, 앱 안 브라우저, 배포 앱 `a604c55` 화면, 16:35:22 KST): `c1-anon.js`와 같은 요청 13건 → 읽기 6건·쓰기 4건·쓰기 함수 2건 모두 401 `42501`(막힘), 순위표 함수 200 열 `display_name,elapsed,rank,score`(통과). 뒤에 MCP SELECT로 「배포 시험 대회」 이름, 응시자1 점수 5·이탈 0, 대회 4개가 그대로임을 확인. 보고서용 캡처는 사용자가 크롬 시크릿 창에서 다시 함.
 - 8.2 C1 결과(사용자, 배포 `60faeb3`): 외부인 16:54:59 KST 12건 막힘·H20 통과, 응시자1 17:02:31 KST 21건 모두 막힘. 캡처 `C1-1 외부인 12막힘 1통과 1655.png`, `C1-2 응시자1 21막힘 1702.png`(저장소 밖). DB 대조로 값이 바뀌지 않았음을 확인(`tests/results/2026-12-13-C1-console.md`). C2(터미널 스크립트)는 아직.
-- 8.5 접근 설정 변경(2026-12-13, 사용자 결정·승인): 보안 리뷰 S4에 따라 `anon`의 `qz_contests` 읽기를 `setter_id`를 뺀 열로 줄임. 앱 먼저 고침(`5598004`), `apply_migration` `20261213082017_qz_anon_contests_columns`(17:20 KST 무렵). 적용 전후 권한·정책 조회, 외부인 REST 3건 401·허용 열 200, authenticated는 그대로, 배포 앱 외부인 화면 4개 정상(`tests/results/2026-12-13-anon-contests-columns.md`). 캡처 ②③은 사용자. 경합(`for share`)은 아직.
+- 8.5 접근 설정 변경(2026-12-13, 사용자 결정·승인): 보안 리뷰 S4에 따라 `anon`의 `qz_contests` 읽기를 `setter_id`를 뺀 열로 줄임. 앱 먼저 고침(`5598004`), `apply_migration` `20261213082017_qz_anon_contests_columns`(17:20 KST 무렵). 적용 전후 권한·정책 조회, 외부인 REST 3건 401·허용 열 200, authenticated는 그대로, 배포 앱 외부인 화면 4개 정상(`tests/results/2026-12-13-anon-contests-columns.md`). 사용자 캡처(저장소 밖 보고서 폴더): `2-3 적용 전 조회 MCP 1727.png`(적용 전 RLS 정책과 anon 표 전체 SELECT), `3-1 적용과 적용 뒤 권한 1726.png`(apply_migration success, 적용 뒤 anon 열 단위 5개, 외부인 setter_id 401 42501). 두 장 모두 보고서 캡처 ③(「Supabase MCP로 접근 설정을 바꾼 대화 화면」)의 재료. 보고서 캡처 ②(「Playwright MCP로 배포 앱을 시험한 대화 화면」, 8.1)는 아직.
 
 ### 9단계: 문서와 보고서
 
