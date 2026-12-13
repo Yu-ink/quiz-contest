@@ -1,5 +1,7 @@
 -- db/schema.sql: 현재 DB 정의(qz_ 표, 제약, 색인, RLS, 권한, 정책, 함수, 트리거)
 -- 내보낸 때: 2026-12-12, 마이그레이션 20261212125945_qz_tables_rls, 20261212131327_qz_rule_functions 적용 뒤
+-- 고친 때: 2026-12-13, 20261213082017_qz_anon_contests_columns 적용 뒤. 이 마이그레이션은 표 권한만 바꾸므로
+--   표 권한 부분만 information_schema.role_table_grants·column_privileges를 다시 조회해 바꿈(나머지는 그대로).
 -- 내보낸 방법: 이 PC에 pg_dump가 없어 Supabase MCP execute_sql로 카탈로그를 조회(SELECT만)하고
 --   pg_get_constraintdef, pg_get_indexdef, pg_policies, pg_get_functiondef, pg_get_triggerdef 결과를 그대로 옮김.
 --   권한 줄은 information_schema.role_table_grants와 pg_proc.proacl의 조회 결과로 적음.
@@ -127,7 +129,7 @@ alter table public.qz_attempt_items enable row level security;
 alter table public.qz_responses enable row level security;
 
 -- ============================================================
--- 표 권한: anon·authenticated에 남은 권한은 아래 SELECT뿐이다(나머지는 revoke all)
+-- 표 권한: anon·authenticated에 남은 권한은 아래 SELECT뿐이다(나머지는 revoke all, anon의 qz_contests는 열 단위)
 -- ============================================================
 
 revoke all on public.qz_profiles, public.qz_contests, public.qz_contest_sources, public.qz_questions,
@@ -136,7 +138,8 @@ revoke all on public.qz_profiles, public.qz_contests, public.qz_contest_sources,
 grant SELECT on public.qz_attempt_items to authenticated;
 grant SELECT on public.qz_attempts to authenticated;
 grant SELECT on public.qz_contest_sources to authenticated;
-grant SELECT on public.qz_contests to anon;
+-- anon은 qz_contests에서 setter_id를 뺀 열만 읽는다(설계 3.3절 「결정」).
+grant SELECT (id, title, starts_at, ends_at, created_at) on public.qz_contests to anon;
 grant SELECT on public.qz_contests to authenticated;
 grant SELECT on public.qz_profiles to authenticated;
 grant SELECT on public.qz_questions to authenticated;

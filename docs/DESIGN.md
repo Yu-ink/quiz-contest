@@ -140,7 +140,7 @@ erDiagram
 | 테이블 | anon(외부인) | authenticated | SELECT 정책 |
 |---|---|---|---|
 | `qz_profiles` | 없음 | SELECT | 자기 행만(`user_id = auth.uid()`) |
-| `qz_contests` | SELECT | SELECT | 모두(대회 목록은 공개) |
+| `qz_contests` | SELECT(`setter_id` 뺀 열만) | SELECT | 모두(대회 목록은 공개) |
 | `qz_contest_sources` | 없음 | SELECT | 그 대회의 출제자만 |
 | `qz_questions` | 없음 | SELECT | 그 대회의 출제자만(정답 포함) |
 | `qz_attempts` | 없음 | SELECT | 응시자 본인, 또는 그 대회의 출제자 |
@@ -150,6 +150,7 @@ erDiagram
 - 어떤 테이블에도 INSERT, UPDATE, DELETE 정책과 권한을 두지 않는다. 쓰기는 3.4절의 함수로만 한다.
 - **결정: 쓰기를 `with check` 정책 대신 권한 회수 + 규칙 함수로 막는다.** 강의 노트는 `with check`로 남의 `user_id`, 점수, 역할을 넣거나 바꾸지 못하게 하고 역할 변경은 DB가 막으라고 한다. `with check (player_id = auth.uid())`는 남의 행은 막지만, **자기 행의 점수·제출 시각·지각 여부·역할**을 본인이 바꾸는 것은 통과시킨다. 이 앱의 규칙(점수는 서버가 채점, 시각은 DB `now()`, 역할은 한 번만)은 대부분 자기 행에 관한 것이라, 쓰기 권한 자체를 거두고 함수가 검사하는 편이 더 넓게 막는다. 남의 `user_id`·점수·역할을 넣거나 바꾸는 요청은 권한이 없어 DB가 거절하고, 역할 변경은 `qz_set_profile`이 막는다. 이 거절은 시험 계획 H07·H08·H21과 5.1절 권한 조회로 직접 확인한다.
 - 응시자는 `qz_questions`를 직접 읽지 못한다. 문항은 함수가 정답을 뺀 채로 돌려준다.
+- **결정(2026-12-13, 사용자 결정): 외부인은 `qz_contests`의 `setter_id`를 읽지 못하게 한다.** 4~6단계 보안 리뷰 S4(외부인에게 출제자의 사용자 번호가 보임)에 따른 것이다. RLS는 행만 고르므로 열을 감추려면 권한으로 한다. PostgreSQL은 표 단위 SELECT가 있으면 열 하나만 거둘 수 없어서, `anon`의 표 단위 SELECT를 거두고 `id, title, starts_at, ends_at, created_at`만 다시 준다(마이그레이션 `20261213082017_qz_anon_contests_columns`). 로그인한 사용자는 출제자 본인 확인에 `setter_id`를 쓰므로 그대로 둔다. 앱은 외부인에게는 `setter_id`를 묻지 않는다(`lib/contest.ts`). 확인 결과: `tests/results/2026-12-13-anon-contests-columns.md`.
 
 ### 3.4 규칙 함수 (DB가 규칙을 막는 곳)
 
