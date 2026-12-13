@@ -147,6 +147,9 @@
   - 시험(`tests/results/2026-12-13-ai-draft.md`): R35·R36은 가짜 fetch로 통과. R28은 실제 호출 1번에서 앞의 두 모델이 HTTP 429였고, `meta/muse-ember-1.1:free`가 14.1초에 5개를 만듦(근거 5개 모두 자료에 그대로 있음). 화면 단추를 거친 흐름은 아직 사용자 확인을 받지 않음.
   - 브라우저용 js 16개에서 키 이름·OpenRouter 주소 0개(대조로 서버 쪽 파일에서는 2개 찾음).
   - 증거 E06: 시험 파일을 더한 뒤 빌드를 다시 돌리지 않고 `48eef2b`를 푸시해 `npm run build`가 실패함 → `f9e8b83`에서 `tsconfig.json`의 `exclude`에 `tests`를 넣어 고침.
+  - 화면 확인(2026-12-13 14:5x KST, 코드 `8aa4a27`, 개발 서버 3001번): 사용자가 브라우저에서 1~4번(출제자1 로그인 → `ai-draft` → 성공 안내와 초안 카드 → AI 초안 1개 승인)을 「모두 확인함」. 선택 5번(모두 실패 화면)은 하지 않음.
+    - 서버 로그 원문: `[ai-draft] [{"model":"google/gemma-4-31b-it:free","ok":false,"reason":"HTTP 429","items":0},{"model":"google/gemma-4-26b-a4b-it:free","ok":false,"reason":"HTTP 429","items":0},{"model":"meta/muse-ember-1.1:free","ok":true,"reason":"성공","items":5}]`
+    - MCP 조회(SELECT만): `origin=ai` 문항 5개(승인 1, 초안 4), 마지막 저장 2026-12-13 14:51 KST.
 
 ### 5단계: 응시자 기능
 
