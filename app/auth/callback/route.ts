@@ -1,20 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-
-// 앱 안 경로만 받는다(설계 4.1절 열린 리디렉션, 시험 H23).
-// 1) "/"로 시작하지 않거나, 제어 문자(탭·줄바꿈 등)나 "\"가 들어 있으면 "/"로 바꾼다.
-//    URL 해석은 탭·줄바꿈을 지우므로 "/\t/evil.com"이 "//evil.com"이 된다(증거 E02).
-// 2) 그래도 해석한 주소의 origin이 이 앱과 다르면 "/"로 바꾼다.
-function safeNext(value: string | null, origin: string): string {
-  if (!value || !value.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(value)) return "/";
-  try {
-    const u = new URL(value, origin);
-    if (u.origin !== origin) return "/";
-    return u.pathname + u.search + u.hash;
-  } catch {
-    return "/";
-  }
-}
+import { safeNext } from "@/lib/safe-next";
 
 // 깃허브 인증 뒤 Supabase가 돌려보내는 곳. 받은 코드를 로그인 세션(쿠키)으로 바꾼다.
 export async function GET(request: NextRequest) {
