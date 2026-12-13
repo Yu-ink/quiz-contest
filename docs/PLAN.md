@@ -240,6 +240,13 @@
   - 기본 기능 ⑥(외부인이 순위표 확인): 위 순위표 2개로 됨.
   - 기본 기능 ⑦(깃허브 로그인 단추): 배포 앱의 `login-github`를 누르니 `github.com/login`(앱 이름 quiz-contest)으로 감. `redirect_to`는 `https://quiz-contest-ashy.vercel.app/auth/callback`. 깃허브 로그인은 하지 않음.
   - 브라우저용 js 10개(`/`, `/login`, 대회 화면, 순위표에서 불러오는 것)에서 `OPENROUTER_API_KEY`, `OPENROUTER_MODELS`, `openrouter.ai`, `sk-or-`, `sb_secret`, `service_role`, `DATABASE_URL` 모두 0개. 대조군(찾아야 할 것을 찾는지)은 돌리지 않음.
+- 7.3 중간 결과(사용자, 배포 앱, 출제자1, 2026-12-13 16:2x KST)와 DB 대조(클로드, MCP SELECT, 16:23:43 KST):
+  - 이메일 로그인 뒤 `/`로 정상 이동(로컬에서 본 「`/login`에 머묾」은 이번에는 나오지 않음).
+  - ① 대회 개최: 「배포 시험 대회」 `fe7559b9-71a8-45ad-bdd0-29c204c35b76`, 화면 16:31~16:51 (KST). DB `starts_at` 16:31:00, `ends_at` 16:51:00 KST, 만든 시각 16:21:22. Vercel 서버(UTC)에서도 칸 값을 KST로 읽음(공고 2.6.10항).
+  - 자료 저장: DB 자료 128자.
+  - ⑧ AI 초안 1회: 약 21초 뒤 「AI 초안 5개를 저장했습니다(모델: meta/muse-ember-1.1:free)」. DB `origin=ai` 5개, 첫 저장 16:21:47 KST(대회를 만든 지 약 25초 뒤).
+  - ② AI 초안 5개 승인: DB 문항 5, 승인 5.
+  - 남은 것: ③ 응시·제출, ④ 내 답안, ⑤ 순위표(16:31 뒤 응시자1).
 
 ### 8단계: 확인과 허점 막기 (보고서의 가장 큰 몫)
 
