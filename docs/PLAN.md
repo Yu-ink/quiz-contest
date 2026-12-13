@@ -232,6 +232,15 @@
 | 7.2 | Supabase Site URL과 Redirect URLs에 배포 주소 넣기 | 🧑 | 배포 앱에서 깃허브 로그인 후 배포 주소로 돌아옴 |
 | 7.3 | 배포 앱에서 기본 기능 8가지를 한 번씩 확인 | 🤖🧑 | 8가지 모두 됨 |
 
+- 7.1·7.2(사용자, 2026-12-13): Vercel 배포 주소 `https://quiz-contest-ashy.vercel.app`. 환경 변수 4개만 넣음(Vercel의 Supabase 통합은 쓰지 않음). 첫 화면에서 `build-sha` `a604c55`, `submitter` 「2488 권유진」을 봄. Supabase Site URL과 Redirect URL(`/auth/callback`)을 배포 주소로 바꾸는 중.
+  - 배포 전 점검(클로드): 앱이 읽는 환경 변수는 `grep process.env`로 4개와 `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`뿐. 무료 모델 4개를 공개 목록에서 다시 확인(2026-12-13 06:45 UTC, 모두 있음, 값 0, `response_format` 지원).
+- 7.3 중 클로드가 외부인으로 한 것(2026-12-13 15:5x KST, 앱 안 브라우저, 배포 `a604c55`):
+  - 첫 화면 렌더에서 `build-sha` `a604c55`, `submitter` 「2488 권유진」.
+  - 화면마다 HTML을 받아 공고 2.6.11항 목록으로 표지를 셈(② 공고에 없는 이름은 모두 0): `/` → `contest-link, build-sha, submitter`, 대회 A 화면 → `leaderboard-link`와 「응시하려면 로그인하세요」, 대회 A·B 순위표 → `leaderboard-row, rank, name, score, elapsed`(행 `1 응시자1 1 45`, `1 응시자3 6 17`), `/login` → 로그인 표지 4개. `/attempt`, `/my`, `/contests/new`는 `/login`으로 감. 콘솔 오류 0.
+  - 기본 기능 ⑥(외부인이 순위표 확인): 위 순위표 2개로 됨.
+  - 기본 기능 ⑦(깃허브 로그인 단추): 배포 앱의 `login-github`를 누르니 `github.com/login`(앱 이름 quiz-contest)으로 감. `redirect_to`는 `https://quiz-contest-ashy.vercel.app/auth/callback`. 깃허브 로그인은 하지 않음.
+  - 브라우저용 js 10개(`/`, `/login`, 대회 화면, 순위표에서 불러오는 것)에서 `OPENROUTER_API_KEY`, `OPENROUTER_MODELS`, `openrouter.ai`, `sk-or-`, `sb_secret`, `service_role`, `DATABASE_URL` 모두 0개. 대조군(찾아야 할 것을 찾는지)은 돌리지 않음.
+
 ### 8단계: 확인과 허점 막기 (보고서의 가장 큰 몫)
 
 | # | 작업 | 누가 | 끝난 기준 |
