@@ -209,7 +209,7 @@
 - `security-reviewer`, `rule-reviewer`를 동시에 돌림. 둘 다 읽기만 했고 MCP가 없어 「`db/schema.sql` = 지금 DB」를 전제로 함.
 - 전제 확인(클로드, MCP SELECT만): `qz_` 표 7개 RLS 켬, 표 권한은 `anon` `qz_contests` SELECT와 `authenticated` 7개 SELECT뿐, 열 단위 쓰기 권한 0행, 정책 7개 모두 SELECT, 함수 17개 모두 `search_path=public, pg_temp`, `anon` 실행 가능은 `qz_get_leaderboard`뿐, 도우미·트리거 함수는 둘 다 실행 불가. schema.sql과 같음.
 - 보안: 높음·중간 없음. 지적과 판단(클로드가 코드·schema.sql을 직접 읽어 확인, 재현 SQL은 실행하지 않음):
-  - S1 시작 시각 경계 경합(규칙 리뷰 R8과 같음, 낮음): `qz_start_attempt`가 대회 행을 잠그지 않음(schema.sql 633). 맞음. 창은 수 ms이고 PostgREST로 노리기 어려움. 고치지 않고 보고서의 「해결하지 못한 문제」에 적음(클로드 제안, 사용자가 이의 없이 다음으로 넘어감).
+  - S1 시작 시각 경계 경합(규칙 리뷰 R8과 같음, 낮음): `qz_start_attempt`가 대회 행을 잠그지 않음(schema.sql 633). 맞음. 창은 수 ms이고 PostgREST로 노리기 어려움. 고치지 않고 보고서의 「해결하지 못한 문제」에 적자고 클로드가 제안함(사용자의 명시적 결정은 아직 받지 않음).
   - S2 대회 개최·AI 초안 횟수 제한 없음(낮음): 맞음. 고치지 않음(공고에 제한 규칙 없음, AI 실패는 「실패」 안내로 처리됨). 보고서의 「해결하지 못한 문제」 후보.
   - S3 자료·문항 글 길이 상한 없음(낮음): 맞음(schema.sql의 `char_length` 검사는 표시 이름·대회 이름뿐). 고치지 않음. 보고서 후보.
   - S4 외부인에게 `setter_id` 보임(참고): 의도된 것(대회 목록 공개). 받아들이지 않음.
